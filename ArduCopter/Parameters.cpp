@@ -1169,6 +1169,12 @@ const AP_Param::GroupInfo ParametersG2::var_info2[] = {
     // @Increment: 0.1
     AP_GROUPINFO("PILOT_TKO_ALT_M", 20, ParametersG2, pilot_takeoff_alt_m, PILOT_TKO_ALT_M_DEFAULT),
 
+#if MODE_RFLEX_SITL_GATE
+    // @Group: RFLEX_
+    // @Path: mode_rflex.cpp
+    AP_SUBGROUPPTR(mode_rflex_ptr, "RFLEX_", 21, ParametersG2, ModeRFLEX),
+#endif
+
     // ID 62 is reserved for the AP_SUBGROUPEXTENSION
 
     AP_GROUPEND
@@ -1235,6 +1241,9 @@ ParametersG2::ParametersG2(void) :
     ,mode_rtl_ptr(&copter.mode_rtl)
 #endif
     ,mode_land_ptr(&copter.mode_land)
+#if MODE_RFLEX_SITL_GATE
+    ,mode_rflex_ptr(&copter.mode_rflex)
+#endif
 #if MODE_POSHOLD_ENABLED
     ,mode_poshold_ptr(&copter.mode_poshold)
 #endif

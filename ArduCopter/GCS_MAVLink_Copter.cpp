@@ -510,6 +510,14 @@ MAV_RESULT GCS_MAVLINK_Copter::handle_command_int_packet(const mavlink_command_i
         return copter.mode_guided_nogps.start_height_takeoff(packet.param1);
 #endif
 
+#if MODE_RFLEX_SITL_GATE
+    case MAV_CMD_USER_2:
+        if (!gcs().sysid_is_gcs(msg.sysid)) {
+            return MAV_RESULT_DENIED;
+        }
+        return copter.mode_rflex.set_window(packet.param1);
+#endif
+
     case MAV_CMD_CONDITION_YAW:
         return handle_MAV_CMD_CONDITION_YAW(packet);
 
@@ -1469,6 +1477,9 @@ uint8_t GCS_MAVLINK_Copter::send_available_mode(uint8_t index) const
 #endif
 #if MODE_TURTLE_ENABLED
         &copter.mode_turtle,
+#endif
+#if MODE_RFLEX_ENABLED
+        &copter.mode_rflex,
 #endif
     };
 

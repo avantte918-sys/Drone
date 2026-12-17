@@ -12,6 +12,10 @@
 #define AP_INERTIALSENSOR_ENABLED 1
 #endif
 
+#ifndef AP_SIM_INS_ENABLED
+#define AP_SIM_INS_ENABLED AP_SIM_ENABLED
+#endif
+
 #ifndef INS_AUX_INSTANCES
 #define INS_AUX_INSTANCES 0
 #endif

@@ -40,6 +40,22 @@ bool AP_InertialSensor_SITL::init_sensor(void)
     return true;
 }
 
+#if CONFIG_HAL_BOARD == HAL_BOARD_SITL
+AP_InertialSensor_SITL::AccelObserver AP_InertialSensor_SITL::accel_observer;
+#endif
+
+void AP_InertialSensor_SITL::publish_accel(Vector3f &accel)
+{
+    _rotate_and_correct_accel(accel_instance, accel);
+    const uint64_t sample_us = AP_HAL::micros64();
+    _notify_new_accel_raw_sample(accel_instance, accel, sample_us);
+#if CONFIG_HAL_BOARD == HAL_BOARD_SITL
+    if (accel_observer != nullptr && !has_been_killed(accel_instance)) {
+        accel_observer(accel_instance, sample_us, accel);
+    }
+#endif
+}
+
 // calculate a noisy noise component
 static float calculate_noise(float noise, float noise_variation) {
     return noise * (1.0f + noise_variation * rand_float());
@@ -198,8 +214,7 @@ void AP_InertialSensor_SITL::generate_accel()
 
     accel_accum.rotate(sitl->imu_orientation);
 
-    _rotate_and_correct_accel(accel_instance, accel_accum);
-    _notify_new_accel_raw_sample(accel_instance, accel_accum, AP_HAL::micros64());
+    publish_accel(accel_accum);
 
     _publish_temperature(accel_instance, get_temperature());
 }
@@ -556,8 +571,7 @@ void AP_InertialSensor_SITL::read_accel(const float* buf, uint8_t nsamples)
     }
 
     accel_accum /= nsamples;
-    _rotate_and_correct_accel(accel_instance, accel_accum);
-    _notify_new_accel_raw_sample(accel_instance, accel_accum, AP_HAL::micros64());
+    publish_accel(accel_accum);
 
     _publish_temperature(accel_instance, get_temperature());
 }

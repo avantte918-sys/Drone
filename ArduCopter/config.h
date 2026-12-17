@@ -29,6 +29,7 @@
 #include "APM_Config.h"
 #include <AP_ADSB/AP_ADSB_config.h>
 #include <AP_Follow/AP_Follow_config.h>
+#include <AP_InertialSensor/AP_InertialSensor_config.h>
 #include <AC_Avoidance/AC_Avoidance_config.h>
 
 //////////////////////////////////////////////////////////////////////////////
@@ -177,6 +178,14 @@
 #ifndef MODE_GUIDED_ENABLED
 # define MODE_GUIDED_ENABLED 1
 #endif
+
+//////////////////////////////////////////////////////////////////////////////
+// Register RFLEX on multicopters. Only SITL has an entry gate and a fallback controller.
+#ifndef MODE_RFLEX_ENABLED
+# define MODE_RFLEX_ENABLED (MODE_GUIDED_ENABLED && FRAME_CONFIG != HELI_FRAME)
+#endif
+#define MODE_RFLEX_SITL_GATE (MODE_RFLEX_ENABLED && MODE_GUIDED_ENABLED && FRAME_CONFIG != HELI_FRAME && \
+                              CONFIG_HAL_BOARD == HAL_BOARD_SITL && AP_SIM_INS_ENABLED)
 
 //////////////////////////////////////////////////////////////////////////////
 // GuidedNoGPS mode - control vehicle's angles from GCS

@@ -216,6 +216,10 @@ void Copter::startup_INS_ground()
     ahrs.init();
     ahrs.set_vehicle_class(AP_AHRS::VehicleClass::COPTER);
 
+#if MODE_RFLEX_SITL_GATE
+    mode_rflex.init_sampling();
+#endif
+
     // Warm up and calibrate gyro offsets
     ins.init(scheduler.get_loop_rate_hz());
 

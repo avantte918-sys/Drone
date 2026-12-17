@@ -17,6 +17,12 @@ class AP_InertialSensor_SITL : public AP_InertialSensor_Backend
 public:
     AP_InertialSensor_SITL(AP_InertialSensor &imu, const uint16_t sample_rates[]);
 
+#if CONFIG_HAL_BOARD == HAL_BOARD_SITL
+    // Install before INS startup. Called on the sampling thread, before the accel low-pass.
+    using AccelObserver = void (*)(uint8_t, uint64_t, const Vector3f &);
+    static void set_accel_observer(AccelObserver observer) { accel_observer = observer; }
+#endif
+
     /* update accel and gyro state */
     bool update() override;
     void start() override;
@@ -25,6 +31,10 @@ public:
     static AP_InertialSensor_Backend *detect(AP_InertialSensor &imu, const uint16_t sample_rates[]);
 
 private:
+#if CONFIG_HAL_BOARD == HAL_BOARD_SITL
+    static AccelObserver accel_observer;
+#endif
+    void publish_accel(Vector3f &accel);
     bool init_sensor(void);
     void timer_update();
     float gyro_drift(void) const;

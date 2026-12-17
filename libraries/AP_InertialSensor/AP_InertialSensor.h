@@ -21,10 +21,6 @@
 #include "AP_InertialSensor_Params.h"
 #include "AP_InertialSensor_tempcal.h"
 
-#ifndef AP_SIM_INS_ENABLED
-#define AP_SIM_INS_ENABLED AP_SIM_ENABLED
-#endif
-
 #ifndef AP_SIM_INS_FILE_ENABLED
 #define AP_SIM_INS_FILE_ENABLED AP_SIM_ENABLED
 #endif

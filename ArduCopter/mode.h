@@ -104,6 +104,8 @@ public:
 
         // Mode number 30 reserved for "offboard" for external/lua control.
 
+        RFLEX =        31,  // SITL collision recovery handoff
+
         // Mode number 127 reserved for the "drone show mode" in the Skybrush
         // fork at https://github.com/skybrush-io/ardupilot
     };
@@ -1301,6 +1303,82 @@ private:
     uint32_t _settled_ms = 0;
 };
 
+
+#if MODE_RFLEX_ENABLED
+class ModeRFLEX : public Mode {
+public:
+    Number mode_number() const override { return Number::RFLEX; }
+    const char *name() const override { return "RFLEX"; }
+    const char *name4() const override { return "RFLX"; }
+    bool requires_position() const override { return false; }
+    bool has_manual_throttle() const override { return false; }
+    bool allows_arming(AP_Arming::Method) const override { return false; }
+    bool allows_entry_in_rc_failsafe() const override { return false; }
+    bool is_autopilot() const override { return true; }
+    bool is_landing() const override { return true; }  // SITL placeholder uses ModeLand
+
+    void run() override;
+#if MODE_RFLEX_SITL_GATE
+    ModeRFLEX();
+    bool init(bool ignore_checks) override;
+    void init_sampling();
+    MAV_RESULT set_window(float request);
+    void cancel_window(const char *reason);
+    void check_impact();
+    static const AP_Param::GroupInfo var_info[];
+
+private:
+    enum class Window { Closed, Open, Spent };
+    Window window = Window::Closed;
+    bool entry_authorized;
+    uint32_t opened_ms;
+    uint8_t accel_index;
+    uint8_t gyro_index;
+    uint32_t clip_start;
+
+    struct AccelSample {
+        uint64_t us;
+        float norm_sq;
+    };
+    static constexpr uint8_t MAX_BATCH = 32;
+    HAL_Semaphore sample_sem;
+    AccelSample samples[MAX_BATCH];
+    uint8_t sample_count;
+    int16_t capture_instance = -1;
+    bool sample_overflow;
+    uint64_t last_sample_us;
+    uint64_t strong_us;
+    float weak_force_g;
+    uint64_t weak_us;
+    uint64_t weak_start_us;
+    static void capture_accel(uint8_t instance, uint64_t us, const Vector3f &accel);
+
+    struct Rate {
+        uint64_t us;
+        Vector3f gyro;
+    };
+    Rate rates[64];
+    uint8_t rate_index;
+    struct Margin {
+        uint64_t us;
+        float agl_m;
+        float down_ms;
+        bool valid;
+    };
+    Margin margins[10];
+    uint8_t margin_index;
+    AP_Float min_agl_m;
+    AP_Int8 flat_home;
+    const char *flight_block() const;
+    Margin read_margin(uint64_t now) const;
+    bool margin_ok(const Margin &margin) const;
+    Margin before_impact(uint64_t onset) const;
+    void finish_window();
+#else
+    bool init(bool ignore_checks) override { return false; }
+#endif
+};
+#endif
 
 class ModeLand : public Mode {
 

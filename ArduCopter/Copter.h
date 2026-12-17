@@ -216,6 +216,7 @@ public:
     friend class ModeGuided;
     friend class ModeGuidedNoGPS;
     friend class ModeLand;
+    friend class ModeRFLEX;
     friend class ModeLoiter;
     friend class ModePosHold;
     friend class ModeRTL;
@@ -1057,6 +1058,9 @@ private:
     // Custom modes registered at runtime
     ModeGuidedCustom *mode_guided_custom[5];
 #endif
+#endif
+#if MODE_RFLEX_ENABLED
+    ModeRFLEX mode_rflex;
 #endif
     ModeLand mode_land;
 #if MODE_LOITER_ENABLED

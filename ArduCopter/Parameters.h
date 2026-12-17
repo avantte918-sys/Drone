@@ -698,6 +698,9 @@ public:
 #endif
 
     void *mode_land_ptr;
+#if MODE_RFLEX_SITL_GATE
+    void *mode_rflex_ptr;
+#endif
 
 #if MODE_POSHOLD_ENABLED
     void *mode_poshold_ptr;

@@ -138,6 +138,9 @@ const AP_Scheduler::Task Copter::scheduler_tasks[] = {
     FAST_TASK(update_home_from_EKF),
     // check if we've landed or crashed
     FAST_TASK(update_land_and_crash_detectors),
+#if MODE_RFLEX_SITL_GATE
+    FAST_TASK_CLASS(ModeRFLEX, &copter.mode_rflex, check_impact),
+#endif
     // surface tracking update
     FAST_TASK(update_rangefinder_terrain_offset),
 #if HAL_MOUNT_ENABLED

@@ -64,6 +64,11 @@ Mode *Copter::mode_from_mode_num(const Mode::Number mode)
             return &mode_guided;
 #endif
 
+#if MODE_RFLEX_ENABLED
+        case Mode::Number::RFLEX:
+            return &mode_rflex;
+#endif
+
         case Mode::Number::LAND:
             return &mode_land;
 
@@ -183,6 +188,11 @@ void Copter::mode_change_failed(const Mode *mode, const char *reason)
 // Check if this mode can be entered from the GCS
 bool Copter::gcs_mode_enabled(const Mode::Number mode_num)
 {
+#if MODE_RFLEX_ENABLED
+    if (mode_num == Mode::Number::RFLEX) {
+        return false;
+    }
+#endif
     // List of modes that can be blocked, index is bit number in parameter bitmask
     static const uint8_t mode_list [] {
         (uint8_t)Mode::Number::STABILIZE,
@@ -287,6 +297,9 @@ uint32_t Copter::get_available_mode_enabled_mask() const
 #if MODE_TURTLE_ENABLED
         &copter.mode_turtle,
 #endif
+#if MODE_RFLEX_ENABLED
+        &copter.mode_rflex,
+#endif
     };
 
     static_assert(ARRAY_SIZE(modes) <= 32, "Flight modes must fit in 32 bit bitmask");
@@ -312,6 +325,17 @@ uint32_t Copter::get_available_mode_enabled_mask() const
 // ACRO, STABILIZE, ALTHOLD, LAND, DRIFT and SPORT can always be set successfully but the return state of other flight modes should be checked and the caller should deal with failures appropriately
 bool Copter::set_mode(Mode::Number mode, ModeReason reason)
 {
+#if MODE_RFLEX_SITL_GATE
+    if (reason == ModeReason::RC_COMMAND) {
+        mode_rflex.cancel_window("pilot mode switch");
+    }
+#endif
+#if MODE_RFLEX_ENABLED
+    if (mode == Mode::Number::RFLEX && reason != ModeReason::RFLEX_IMPACT) {
+        mode_change_failed(&mode_rflex, "requires impact gate");
+        return false;
+    }
+#endif
     // update last reason
     const ModeReason last_reason = _last_reason;
     _last_reason = reason;
@@ -520,6 +544,11 @@ void Copter::exit_mode(Mode *&old_flightmode,
     // cancel any takeoffs in progress
     old_flightmode->takeoff_stop();
 
+#if MODE_RFLEX_SITL_GATE
+    if (old_flightmode == &mode_guided) {
+        mode_rflex.cancel_window("left Guided");
+    }
+#endif
     // perform cleanup required for each flight mode
     old_flightmode->exit();
 
